@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeEditorTabs">
+    <option name="activeSessionId" value="6a5394ad-2751-4ebe-9c98-30e95b2c9b58" />
+    <option name="openSessionIds">
+      <list>
+        <option value="6a5394ad-2751-4ebe-9c98-30e95b2c9b58" />
+      </list>
+    </option>
+    <option name="sessionPaths">
+      <map>
+        <entry key="6a5394ad-2751-4ebe-9c98-30e95b2c9b58" value="/sessions/a336c070-ffcf-427a-a395-f33ae8666ff2" />
+        <entry key="ce5ce5b9-ec8b-4a3c-ab99-d5c68b9b9c2d" value="/sessions/99b374a6-574b-4f17-b6fa-0df0ee934aa8" />
+      </map>
+    </option>
+    <option name="sessionTitles">
+      <map>
+        <entry key="6a5394ad-2751-4ebe-9c98-30e95b2c9b58" value="Вывод q-&gt;!!q в verifier.py" />
+        <entry key="ce5ce5b9-ec8b-4a3c-ab99-d5c68b9b9c2d" value="Конфликт .idea при git pull" />
+      </map>
+    </option>
+  </component>
+</project>

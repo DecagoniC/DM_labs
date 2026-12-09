@@ -4,10 +4,11 @@
   * примеры парсера из методички;
   * большие β-вхождения каждой из шести аксиом варианта 3;
   * большая MP-цепочка: A = (BIG∨BIG)⊃BIG, затем A⊃(A∨q), затем A∨q;
-  * замена по определению: одно вхождение за шаг, все сразу — отвергается;
+  * замена по определению: одно вхождение за шаг; все сразу выводится
+    автоматически за несколько шагов;
   * обратная замена по определению в большом контексте;
-  * одновременная подстановка двух переменных и подстановка не во все
-    вхождения переменной — отвергаются;
+  * одновременная подстановка двух переменных выводится за несколько шагов,
+    а подстановка не во все вхождения переменной — отвергается;
   * случайные деревья: parse(show(f)) == f;
   * длинные цепочки импликаций и глубокие отрицания;
   * все варианты записи связок.
@@ -223,7 +224,9 @@ def test_large_definition_one_occurrence_per_step() -> None:
 
     all_at_once = replace_all_definitions(step3)
     assert all_at_once != step3
-    assert "не выводима" in verifier.submit(show(all_at_once))
+    message = verifier.submit(show(all_at_once))
+    assert "выводима за" in message
+    assert verifier.derived[-1] == all_at_once
 
 
 def test_large_backward_definition() -> None:
@@ -240,14 +243,16 @@ def test_large_backward_definition() -> None:
     )
 
 
-def test_atomic_substitutions_are_rejected() -> None:
+def test_atomic_substitutions_take_several_steps() -> None:
     verifier, _, _, step3, _, _, _ = build_mp_session()
     replacement = parse("(f∨g)⊃¬h")
 
     simultaneous = substitute(
         substitute(step3, "a", replacement), "q", v("r")
     )
-    assert "не выводима" in verifier.submit(show(simultaneous))
+    message = verifier.submit(show(simultaneous))
+    assert "выводима за" in message
+    assert verifier.derived[-1] == simultaneous
 
     partial, done = replace_first_var(step3, "a", replacement)
     assert done

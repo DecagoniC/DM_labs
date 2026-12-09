@@ -27,6 +27,7 @@ def test_axioms_have_expected_trees() -> None:
         Imp(Imp(v("q"), v("s")), Imp(Or(v("p"), v("q")), Or(v("p"), v("s")))),
         Imp(Not(Not(v("p"))), v("p")),
         Imp(Imp(Not(v("q")), Not(v("p"))), Imp(v("p"), v("q"))),
+        Imp(Not(v("p")), v("p")),
     ]
     assert verifier.axioms == expected
 
@@ -102,6 +103,35 @@ def test_exact_axiom_and_beta() -> None:
     assert "подстановкой формулы (r⊃s) вместо переменной p" in complex_step
 
 
+def test_axiom_beta_allows_several_substitutions() -> None:
+    verifier = Verifier()
+    message = verifier.submit(
+        "(!(b->m)⊃(b->m))⊃(p∨!(b->m)⊃(p∨(b->m)))"
+    )
+    assert "по правилу бета с подстановками" in message
+    assert "вместо переменной q" in message
+    assert "вместо переменной s" in message
+
+
+def test_double_negation_is_derived_in_several_steps() -> None:
+    verifier = Verifier()
+    message = verifier.submit("q->!!q")
+    assert "выводима за 3 шага" in message
+    assert message.count("по правилу бета") == 2
+    assert "по правилу modus ponens" in message
+    assert verifier.derived[-1] == parse("q->!!q")
+    assert parse("!!(!q)->!q") in verifier.derived
+    assert parse("(!!(!q)->!q)->(q->!!q)") in verifier.derived
+
+
+def test_mp_accepts_axiom_instance_as_premise() -> None:
+    verifier = Verifier()
+    verifier.submit("(!(b->m)⊃(b->m))⊃(p∨!(b->m)⊃(p∨(b->m)))")
+    message = verifier.submit("(p∨!(b->m))⊃(p∨(b->m))")
+    assert "по правилу modus ponens" in message
+    assert verifier.derived[-1] == parse("(p∨!(b->m))⊃(p∨(b->m))")
+
+
 def test_beta_replaces_only_one_variable() -> None:
     source = parse("p|q")
     assert find_beta(source, parse("a|b")) is None
@@ -154,7 +184,17 @@ def test_definition_both_directions_and_one_occurrence() -> None:
 
     verifier = Verifier()
     verifier.derived.append(parse("(~p|p)|(~p|p)"))
-    assert "не выводима" in verifier.submit("((~p->p)->p)|((~p->p)->p)")
+    several = verifier.submit("((~p->p)->p)|((~p->p)->p)")
+    assert "выводима за 2 шага" in several
+    assert several.count("заменой по определению") == 2
+    assert [show(item) for item in verifier.derived] == [
+        show(parse("(~p|p)|(~p|p)")),
+        show(parse("(~p|p)|((~p->p)->p)")),
+        show(parse("((~p->p)->p)|((~p->p)->p)")),
+    ]
+
+    verifier = Verifier()
+    verifier.derived.append(parse("(~p|p)|(~p|p)"))
     one = verifier.submit("((~p->p)->p)|(~p|p)")
     assert "заменой по определению" in one
     assert len(definition_steps(parse("(~p|p)|(~p|p)"))) == 2
@@ -176,6 +216,16 @@ def test_rejected_formula_is_not_stored() -> None:
     verifier.submit("p|p->p")
     verifier.submit("p")
     assert [show(item) for item in verifier.derived] == ["((p∨p)⊃p)"]
+
+
+def test_clear_derived_formulas() -> None:
+    verifier = Verifier()
+    axioms = list(verifier.axioms)
+    verifier.submit("(a\\/a)->a")
+    assert len(verifier.derived) == 1
+    verifier.clear()
+    assert verifier.derived == []
+    assert verifier.axioms == axioms
 
 
 def test_repeated_formula() -> None:
